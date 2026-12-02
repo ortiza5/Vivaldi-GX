@@ -28,17 +28,25 @@
 }
 
 /* Add gradient border along side of panels */
+/* Vivaldi 8.3 no longer defines --colorWindowBg (it was removed as a theme color), which made
+   the gradient's second stop invalid and killed the whole border-image declaration. The fade
+   now ends at --colorBg instead. The border-image is not inert: in the collapsed state
+   (".icons") Vivaldi itself gives the container a 1px side border
+   (common.css: "#panels-container.left.icons:not(:has(.SlideBar))"), so the gradient paints
+   flush at the window edge, and when a panel is expanded the panel card carries the border. */
 #panels-container {
-  --GXborderGradient: linear-gradient(var(--GXborderColor) 25%, var(--colorWindowBg) 85%) 1;
+  --GXborderGradient: linear-gradient(var(--GXborderColor) 25%, var(--colorBg) 85%) 1;
   border-image: var(--GXborderGradient);
 }
 
 /* Wrap border around expanded panels */
-/* 35px is width of visible but collapsed panel bar */
-#panels-container:not([style*="width: 35px;"]) .panel-group {
+/* ".icons" is Vivaldi 8.3+'s class for the collapsed icon strip, replacing the old
+   '[style*="width: 35px;"]' test, which never matches now that the inline width is
+   always "min(Npx, 65vw)". */
+#panels-container:not(.icons) .panel-group {
   border-image: var(--GXborderGradient);
 }
-#panels-container:not([style*="width: 35px;"]) .panel-group::before {
+#panels-container:not(.icons) .panel-group::before {
   content: "";
   position: absolute;
   width: 100%;
